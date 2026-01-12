@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 标书生成助手</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">📝 AI 标书生成助手</h1>
+                <p class="subtitle">基于 DeepSeek-V3 的智能标书自动生成系统</p>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 输入表单 -->
+            <section class="input-section">
+                <div class="card">
+                    <h2 class="section-title">1. 上传招标文件</h2>
+                    <div class="file-upload-area">
+                        <div id="fileDropZone" class="file-drop-zone">
+                            <div class="file-drop-content">
+                                <div class="file-icon">📄</div>
+                                <p>点击或拖拽文件到此处上传</p>
+                                <p class="file-types">支持 PDF、Word 格式（≤50MB）</p>
+                                <input type="file" id="fileInput" accept=".pdf,.doc,.docx" style="display: none;">
+                                <button id="browseBtn" class="btn btn-primary">浏览文件</button>
+                            </div>
+                        </div>
+                        <div id="fileInfo" class="file-info" style="display: none;">
+                            <span id="fileName">文件名</span>
+                            <button id="removeFile" class="remove-file-btn">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">2. 企业素材</h2>
+                    <div class="material-input">
+                        <label for="companyMaterial" class="material-label">
+                            请输入或粘贴企业基本信息、项目案例、资质证明等（必填）
+                        </label>
+                        <textarea 
+                            id="companyMaterial" 
+                            class="material-textarea" 
+                            placeholder="例如：\n公司名称：XX科技有限公司\n成立时间：2010年\n注册资本：1000万\n过往案例：项目1、项目2...\n资质证书：XX资质、XX认证..." 
+                            rows="8"
+                        ></textarea>
+                        <div class="material-tips">
+                            <p>💡 提示：这是 AI 写作的重要事实来源，请确保信息准确完整</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">3. 投标资料上传</h2>
+                    <div class="file-upload-area">
+                        <div id="bidMaterialDropZone" class="file-drop-zone">
+                            <div class="file-drop-content">
+                                <div class="file-icon">📑</div>
+                                <p>点击或拖拽文件到此处上传投标资料</p>
+                                <p class="file-types">支持 PDF、Word 格式（≤50MB）</p>
+                                <input type="file" id="bidMaterialInput" accept=".pdf,.doc,.docx" multiple style="display: none;">
+                                <button id="browseBidMaterialBtn" class="btn btn-primary">浏览文件</button>
+                            </div>
+                        </div>
+                        <div id="bidMaterialInfo" class="file-info-list" style="display: none;">
+                            <div class="file-info-header">
+                                <h4>已上传文件</h4>
+                                <button id="clearBidMaterials" class="clear-files-btn">清空</button>
+                            </div>
+                            <div id="bidMaterialList" class="file-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">3. 生成设置</h2>
+                    <div class="settings-area">
+                        <div class="mode-selection">
+                            <label class="mode-label">生成模式：</label>
+                            <div class="mode-switch">
+                                <div class="mode-option" data-mode="short">
+                                    <input type="radio" id="shortMode" name="mode" value="short" checked>
+                                    <label for="shortMode" class="mode-label-radio">
+                                        <span class="mode-title">精简模式</span>
+                                        <span class="mode-desc">快速响应，表格形式，适合内部校对</span>
+                                    </label>
+                                </div>
+                                <div class="mode-option" data-mode="long">
+                                    <input type="radio" id="longMode" name="mode" value="long">
+                                    <label for="longMode" class="mode-label-radio">
+                                        <span class="mode-title">长文模式</span>
+                                        <span class="mode-desc">正式应标，完整章节，深度扩写</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <button id="generateBtn" class="btn btn-large btn-success">
+                        <span id="generateBtnText">开始生成标书</span>
+                        <span id="loadingSpinner" class="loading-spinner" style="display: none;"></span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 结果展示区 -->
+            <section id="resultSection" class="result-section" style="display: none;">
+                <div class="card">
+                    <div class="result-header">
+                        <h2 class="section-title">生成结果</h2>
+                        <div class="result-actions">
+                            <button id="downloadMdBtn" class="btn btn-primary">下载 Markdown</button>
+                            <button id="downloadWordBtn" class="btn btn-secondary">下载 Word</button>
+                        </div>
+                    </div>
+                    
+                    <div class="result-content">
+                        <div id="resultMarkdown" class="markdown-content"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 进度条 -->
+    <div id="progressBar" class="progress-bar" style="display: none;">
+        <div class="progress-content">
+            <div class="progress-text">正在生成标书，请稍候...</div>
+            <div class="progress-bar-inner">
+                <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div id="progressPercent" class="progress-percent">0%</div>
+        </div>
+    </div>
+
+    <!-- 脚本 -->
+    <script src="script.js"></script>
+</body>
+</html>

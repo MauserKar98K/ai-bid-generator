@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+python-dotenv
+deepseek-ai
+python-docx
+PyPDF2
+markdown
+python-multipart
+pandas
+numpy
+marker-pdf
+pydantic
+pydantic-settings
+# 或使用 docling 替代 marker-pdf
+# docling
